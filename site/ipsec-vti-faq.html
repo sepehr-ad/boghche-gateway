@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StrongSwan IPsec VTI FAQ — Ubuntu, Debian, FortiGate | Boghche</title>
+<meta name="description" content="Answers to common StrongSwan VTI questions: tunnel established but no traffic, ESP on eth0 but VTI empty, MTU/MSS, route table 220, NAT and peer restrictions.">
+<link rel="canonical" href="https://sepehr-ad.github.io/boghche-gateway/ipsec-vti-faq.html"><link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Why is my IPsec tunnel established but no traffic passes?","acceptedAnswer":{"@type":"Answer","text":"An established IKE or CHILD_SA proves negotiation, not forwarding. Check ESP arrival, XFRM state and policy, VTI traffic, routing, NAT and firewall counters."}},
+{"@type":"Question","name":"Why does ESP reach eth0 but nothing appears on vti0?","acceptedAnswer":{"@type":"Answer","text":"Inspect the XFRM mark and policy, VTI key, disable_policy, rp_filter and StrongSwan forecast or connmark plugin behavior."}},
+{"@type":"Question","name":"Why do only some HTTPS sites fail through IPsec?","acceptedAnswer":{"@type":"Answer","text":"A common cause is PMTU or MSS. Boghche defaults to VTI MTU 1400 and TCP MSS 1360."}}
+]}</script>
+</head><body>
+<header><div class="wrap"><nav><a class="brand" href="./">🪴 Boghche Gateway</a><div class="navlinks"><a href="./">Home</a><a href="https://github.com/sepehr-ad/boghche-gateway">GitHub</a></div></nav></div></header>
+<div class="wrap"><article><div class="breadcrumb"><a href="./">Boghche</a> / FAQ</div>
+<h1>StrongSwan IPsec VTI FAQ</h1>
+<h2>Why is my IPsec tunnel established but no traffic passes?</h2><p>Because IKE/CHILD_SA negotiation and data-plane forwarding are different layers. Check ESP arrival, XFRM state/policy, VTI traffic, policy routing, forwarding and NAT.</p>
+<h2>Why does ESP reach eth0 but nothing appears on vti0?</h2><p>Focus on the XFRM mark/policy, VTI key, <code>disable_policy=1</code>, <code>rp_filter=0</code> and StrongSwan plugin-generated Netfilter MARK rules.</p>
+<h2>Why do only some HTTPS sites fail?</h2><p>That often points to MTU/MSS rather than IKE. Boghche defaults to VTI MTU 1400 and TCP MSS 1360.</p>
+<h2>Why is route table 220 present?</h2><p>StrongSwan may install routes depending on configuration. Boghche manages VTI routing itself and disables StrongSwan route installation in VTI mode.</p>
+<h2>Can the remote VTI IP itself access the Internet?</h2><p>Yes. Boghche derives the configured <code>vti_remote</code> address as a <code>/32</code> NAT source when NAT is enabled, subject to firewall policy.</p>
+<h2>Can I restrict the VTI peer to one destination?</h2><p>Yes. Add an allow rule for the selected destination followed by a block rule for the same source to any destination.</p>
+<h2>Does Boghche flush the whole firewall?</h2><p>No. It manages dedicated Boghche chains instead of intentionally replacing unrelated administrator rules or global policies.</p>
+</article></div>
+<footer><div class="wrap"><a href="./">Boghche Gateway</a></div></footer></body></html>

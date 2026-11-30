@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StrongSwan + FortiGate Route-Based IPsec with VTI on Ubuntu/Debian | Boghche</title>
+<meta name="description" content="Practical StrongSwan and FortiGate route-based IPsec VTI guide for Ubuntu/Debian: IKEv2, XFRM marks, routing, NAT, MTU/MSS and verification.">
+<link rel="canonical" href="https://sepehr-ad.github.io/boghche-gateway/strongswan-fortigate-vti.html"><link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"StrongSwan + FortiGate Route-Based IPsec with VTI on Ubuntu/Debian","author":{"@type":"Person","name":"Sepehr Ad"},"mainEntityOfPage":"https://sepehr-ad.github.io/boghche-gateway/strongswan-fortigate-vti.html"}</script>
+</head><body>
+<header><div class="wrap"><nav><a class="brand" href="./">🪴 Boghche Gateway</a><div class="navlinks"><a href="./">Home</a><a href="https://github.com/sepehr-ad/boghche-gateway">GitHub</a></div></nav></div></header>
+<div class="wrap"><article>
+<div class="breadcrumb"><a href="./">Boghche</a> / StrongSwan + FortiGate VTI</div>
+<h1>StrongSwan + FortiGate Route-Based IPsec with VTI on Ubuntu/Debian</h1>
+<p>This design uses StrongSwan for IKEv2/ESP and a Linux VTI interface for route-based forwarding. It is suitable when a FortiGate is the remote peer and Linux must act as an IPsec gateway.</p>
+<h2>Architecture</h2><pre><code>Remote LAN
+   |
+FortiGate
+   |
+ IKEv2 / ESP
+   |
+Ubuntu / Debian
+StrongSwan + VTI
+   |
+LAN / Internet</code></pre>
+<h2>Key Boghche defaults</h2>
+<table><tr><th>Setting</th><th>Value</th></tr><tr><td>VTI interface</td><td>vti0</td></tr><tr><td>VTI key / XFRM mark</td><td>42</td></tr><tr><td>VTI MTU</td><td>1400</td></tr><tr><td>TCP MSS</td><td>1360</td></tr><tr><td>Traffic selectors</td><td>0.0.0.0/0 ↔ 0.0.0.0/0</td></tr></table>
+<h2>Why broad traffic selectors are used</h2><p>In a route-based design, IPsec policy is broad while Linux routing decides which traffic enters the VTI. This separates encryption policy from route, NAT and firewall policy.</p>
+<h2>StrongSwan behavior that matters</h2>
+<p>Boghche disables StrongSwan route installation in VTI mode because routing is managed explicitly. It also disables the <code>forecast</code> and <code>connmark</code> plugins in this mode so Netfilter marking does not compete with the VTI/XFRM mark lifecycle.</p>
+<h2>VTI requirements</h2><pre><code>ip link add vti0 type vti local &lt;LOCAL_PUBLIC_IP&gt; remote &lt;FORTIGATE_PUBLIC_IP&gt; key 42
+ip addr add &lt;LOCAL_VTI_IP/CIDR&gt; dev vti0
+ip link set vti0 up
+ip link set vti0 mtu 1400
+
+sysctl -w net.ipv4.ip_forward=1
+sysctl -w net.ipv4.conf.vti0.rp_filter=0
+sysctl -w net.ipv4.conf.vti0.disable_policy=1</code></pre>
+<h2>Routing and NAT</h2><p>Boghche manages a dedicated <code>vti</code> routing table. When Internet gateway mode is enabled, managed sources can be NATed through the WAN interface. The configured VTI peer is included automatically as a <code>/32</code>.</p>
+<h2>Verification</h2><pre><code>ipsec statusall
+ip -d link show vti0
+ip -s xfrm state
+ip xfrm policy
+ip rule
+ip route show table vti
+iptables -t nat -vnL BOGHCHE-POSTROUTING
+iptables -t mangle -vnL BOGHCHE-MSS</code></pre>
+<div class="callout">If ESP reaches the WAN interface but no decrypted packets appear on <code>vti0</code>, continue with the <a href="ipsec-vti-troubleshooting.html">tunnel-up/no-traffic troubleshooting guide</a>.</div>
+<p>Full source and operational documentation: <a href="https://github.com/sepehr-ad/boghche-gateway">Boghche Gateway on GitHub</a>.</p>
+</article></div>
+<footer><div class="wrap"><a href="./">Boghche Gateway</a></div></footer></body></html>

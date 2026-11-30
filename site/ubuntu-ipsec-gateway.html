@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ubuntu/Debian IPsec Internet Gateway with StrongSwan VTI and NAT | Boghche</title>
+<meta name="description" content="Use Ubuntu or Debian as a StrongSwan VTI Internet gateway: policy routing, source NAT, VTI peer NAT and source-scoped firewall restrictions.">
+<link rel="canonical" href="https://sepehr-ad.github.io/boghche-gateway/ubuntu-ipsec-gateway.html"><link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Ubuntu/Debian IPsec Internet Gateway with StrongSwan VTI and NAT","author":{"@type":"Person","name":"Sepehr Ad"},"mainEntityOfPage":"https://sepehr-ad.github.io/boghche-gateway/ubuntu-ipsec-gateway.html"}</script>
+</head><body>
+<header><div class="wrap"><nav><a class="brand" href="./">🪴 Boghche Gateway</a><div class="navlinks"><a href="./">Home</a><a href="https://github.com/sepehr-ad/boghche-gateway">GitHub</a></div></nav></div></header>
+<div class="wrap"><article>
+<div class="breadcrumb"><a href="./">Boghche</a> / Ubuntu/Debian IPsec Internet gateway</div>
+<h1>Ubuntu/Debian IPsec Internet Gateway with StrongSwan VTI and NAT</h1>
+<p>Boghche can receive traffic from a remote site-to-site VPN peer and forward selected sources to the Internet while keeping NAT and firewall rules inside dedicated managed chains.</p>
+<h2>Packet path</h2><pre><code>Remote network / VTI peer
+        ↓
+      IPsec
+        ↓
+       vti0
+        ↓
+Boghche firewall policy
+        ↓
+   source NAT
+        ↓
+       eth0
+        ↓
+     Internet</code></pre>
+<h2>Managed NAT sources</h2><p>Typical default sources include private routed networks plus the configured VTI peer itself. If the VTI endpoints are <code>10.13.13.2/30</code> and <code>10.13.13.1</code>, Boghche derives <code>10.13.13.1/32</code> automatically for NAT.</p>
+<h2>Restrict the VTI peer to one destination</h2>
+<p>Example requirement: allow <code>10.13.13.1</code> to reach only <code>8.8.8.8</code> and block everything else.</p>
+<pre><code>Source          Destination   Protocol  Port  Action
+10.13.13.1/32  8.8.8.8/32    any       any   allow
+10.13.13.1/32  any            any       any   block</code></pre>
+<p>Rules are evaluated top to bottom. Return traffic in <code>RELATED,ESTABLISHED</code> state is accepted before source-scoped policy evaluation.</p>
+<h2>Verify NAT and firewall counters</h2><pre><code>iptables -t nat -vnL BOGHCHE-POSTROUTING
+iptables -vnL BOGHCHE-FORWARD</code></pre>
+<h2>Verify the same flow on both interfaces</h2><pre><code>tcpdump -ni vti0
+tcpdump -ni eth0</code></pre>
+<h2>Why MTU/MSS still matters</h2><p>Internet forwarding adds IPsec overhead. Boghche uses MTU 1400 and MSS 1360 by default to avoid common PMTU black-hole behavior where simple traffic works but larger HTTPS sessions stall.</p>
+<div class="callout">For an established tunnel that passes no traffic at all, use the <a href="ipsec-vti-troubleshooting.html">IPsec/VTI packet-path troubleshooting guide</a>.</div>
+</article></div>
+<footer><div class="wrap"><a href="./">Boghche Gateway</a></div></footer></body></html>
