@@ -1,6 +1,25 @@
-# 🪴 Boghche Gateway
+# 🪴 Boghche Gateway — StrongSwan IPsec VTI Gateway for Ubuntu, Debian and FortiGate
 
-Boghche is a production-oriented IPsec gateway for Ubuntu/Debian with route-based VTI support, policy-based IPsec, NAT, policy routing, secure DNS and an interactive operations console.
+**Boghche Gateway** is an open-source Linux IPsec gateway built around **StrongSwan, route-based VTI tunnels, IKEv2, policy routing, NAT and firewall policy management**. It is designed for practical site-to-site VPN deployments between Ubuntu/Debian gateways and devices such as **FortiGate**.
+
+Boghche focuses on the operational problems that commonly appear after an IPsec tunnel is technically "up" but traffic still fails: VTI/XFRM marks, route table 220, MTU/MSS, NAT, policy routing, StrongSwan plugin conflicts and controlled Internet access for remote tunnel networks.
+
+### Common use cases
+
+- StrongSwan ↔ FortiGate route-based IPsec / VTI
+- Ubuntu or Debian as an IPsec Internet gateway
+- IKEv2 site-to-site VPN with `0.0.0.0/0` traffic selectors
+- VTI policy routing and source NAT
+- Restricting remote tunnel addresses to selected Internet destinations
+- Troubleshooting IPsec tunnels that are established but pass no traffic
+- Diagnosing XFRM, ESP, MTU/MSS and Netfilter issues
+
+### Practical guides
+
+- [StrongSwan + FortiGate route-based IPsec with VTI](docs/strongswan-fortigate-vti-ipsec.md)
+- [IPsec/VTI troubleshooting: tunnel up but traffic not passing](docs/ipsec-vti-troubleshooting.md)
+- [Ubuntu/Debian IPsec Internet gateway with StrongSwan](docs/ubuntu-ipsec-gateway.md)
+- [Documentation index](docs/index.md)
 
 ## Key VTI defaults
 
