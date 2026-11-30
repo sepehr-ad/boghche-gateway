@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IPsec Tunnel Is Up but No Traffic Passes — StrongSwan VTI Troubleshooting | Boghche</title>
+<meta name="description" content="Troubleshoot StrongSwan IPsec when IKEv2 is established but traffic does not pass: ESP, VTI, XFRM, marks, forecast/connmark, routing, NAT and MTU/MSS.">
+<link rel="canonical" href="https://sepehr-ad.github.io/boghche-gateway/ipsec-vti-troubleshooting.html"><link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"IPsec Tunnel Is Up but No Traffic Passes — StrongSwan VTI Troubleshooting","author":{"@type":"Person","name":"Sepehr Ad"},"mainEntityOfPage":"https://sepehr-ad.github.io/boghche-gateway/ipsec-vti-troubleshooting.html"}</script>
+</head><body>
+<header><div class="wrap"><nav><a class="brand" href="./">🪴 Boghche Gateway</a><div class="navlinks"><a href="./">Home</a><a href="https://github.com/sepehr-ad/boghche-gateway">GitHub</a></div></nav></div></header>
+<div class="wrap"><article>
+<div class="breadcrumb"><a href="./">Boghche</a> / IPsec VTI troubleshooting</div>
+<h1>IPsec tunnel is up but no traffic passes</h1>
+<p>An IKEv2 tunnel can show <code>ESTABLISHED</code> and the CHILD_SA can show <code>INSTALLED</code> while data traffic still fails. The fastest way to debug this is to locate the exact packet-path boundary where traffic disappears.</p>
+<h2>1. Confirm the control plane</h2><pre><code>ipsec statusall</code></pre>
+<p>Look for an established IKE SA and installed CHILD_SA. This proves negotiation, not forwarding.</p>
+<h2>2. Check IPsec byte counters</h2><pre><code>ipsec statusall | grep -E 'ESTABLISHED|INSTALLED|bytes_i|bytes_o'</code></pre>
+<p>If both byte counters stay at zero while users generate traffic, stay focused on XFRM/VTI before NAT or applications.</p>
+<h2>3. Confirm ESP reaches the WAN interface</h2><pre><code>tcpdump -ni eth0 -vv 'host &lt;PEER_PUBLIC_IP&gt; and (ip proto 50 or udp port 500 or udp port 4500)'</code></pre>
+<h2>4. Watch the decrypted VTI side</h2><pre><code>tcpdump -ni vti0</code></pre>
+<table><tr><th>Observation</th><th>Focus</th></tr><tr><td>No ESP on WAN</td><td>peer, underlay, routing, upstream firewall</td></tr><tr><td>ESP on WAN, VTI empty</td><td>XFRM mark/policy, VTI key, plugin conflict</td></tr><tr><td>VTI has traffic, WAN does not</td><td>routing, forwarding, NAT</td></tr><tr><td>Most traffic works, some HTTPS stalls</td><td>MTU/MSS/PMTU</td></tr></table>
+<h2>5. Inspect XFRM state and policy</h2><pre><code>ip -s xfrm state
+ip xfrm policy
+cat /proc/net/xfrm_stat</code></pre>
+<p>For Boghche VTI mode, policy mark and VTI key should match. The default mark is decimal <code>42</code> (<code>0x2a</code>).</p>
+<h2>6. Treat XFRM counters as cumulative</h2><pre><code>A=$(awk '/XfrmInTmplMismatch/{print $2}' /proc/net/xfrm_stat)
+sleep 20
+B=$(awk '/XfrmInTmplMismatch/{print $2}' /proc/net/xfrm_stat)
+echo "Delta=$((B-A))"</code></pre>
+<p>A large total with <code>Delta=0</code> is historical, not evidence of an active mismatch.</p>
+<h2>7. Check StrongSwan plugin conflicts</h2><pre><code>ipsec statusall | grep 'loaded plugins'
+iptables-legacy -t mangle -vnL --line-numbers</code></pre>
+<p>In Boghche VTI mode, <code>forecast</code> and <code>connmark</code> are disabled. An ESP-specific MARK rule matching the current peer/SPI can prevent the packet from reaching the VTI path.</p>
+<h2>8. Verify VTI settings</h2><pre><code>ip -d link show vti0
+sysctl net.ipv4.conf.vti0.rp_filter
+sysctl net.ipv4.conf.vti0.disable_policy</code></pre>
+<p>Typical Boghche values are MTU 1400, <code>rp_filter=0</code>, <code>disable_policy=1</code>, VTI key 42.</p>
+<h2>9. Verify routing, forwarding and NAT</h2><pre><code>ip rule
+ip route show table vti
+iptables -vnL BOGHCHE-FORWARD
+iptables -t nat -vnL BOGHCHE-POSTROUTING</code></pre>
+<h2>10. Check MTU/MSS when only selected sites fail</h2><pre><code>ip link show vti0
+iptables -t mangle -vnL BOGHCHE-MSS</code></pre>
+<p>Boghche defaults to VTI MTU 1400 and TCP MSS 1360.</p>
+<div class="callout"><strong>Diagnostic principle:</strong> do not keep changing IPsec proposals when the SA is already healthy. Follow the packet from ESP → XFRM → VTI → forwarding/NAT → WAN.</div>
+</article></div>
+<footer><div class="wrap"><a href="./">Boghche Gateway</a></div></footer></body></html>
