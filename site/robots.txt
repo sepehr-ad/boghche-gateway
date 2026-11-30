@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sepehr-ad.github.io/boghche-gateway/sitemap.xml
