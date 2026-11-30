@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boghche Gateway — StrongSwan IPsec VTI Gateway for Ubuntu, Debian and FortiGate</title>
+<meta name="description" content="Open-source StrongSwan IPsec VTI gateway for Ubuntu and Debian with FortiGate interoperability, IKEv2, policy routing, NAT, firewall policies and practical troubleshooting.">
+<link rel="canonical" href="https://sepehr-ad.github.io/boghche-gateway/">
+<link rel="stylesheet" href="assets/style.css">
+<meta property="og:title" content="Boghche Gateway — StrongSwan IPsec VTI Gateway">
+<meta property="og:description" content="Route-based IPsec gateway for Ubuntu/Debian and FortiGate with practical VTI/XFRM troubleshooting.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sepehr-ad.github.io/boghche-gateway/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Boghche Gateway","applicationCategory":"NetworkApplication","operatingSystem":"Ubuntu, Debian","url":"https://sepehr-ad.github.io/boghche-gateway/","codeRepository":"https://github.com/sepehr-ad/boghche-gateway","description":"StrongSwan IPsec VTI gateway for Ubuntu and Debian with IKEv2, policy routing, NAT, firewall policies and FortiGate interoperability."}
+</script>
+</head>
+<body>
+<header><div class="wrap"><nav><a class="brand" href="./">🪴 Boghche Gateway</a><div class="navlinks"><a href="#guides">Guides</a><a href="#features">Features</a><a href="https://github.com/sepehr-ad/boghche-gateway">GitHub</a></div></nav></div></header>
+<main>
+<section class="hero"><div class="wrap">
+<h1>StrongSwan IPsec VTI gateway for Ubuntu, Debian and FortiGate</h1>
+<p>Boghche is a practical route-based IPsec gateway built for real site-to-site deployments: IKEv2, Linux VTI/XFRM, policy routing, NAT, firewall policy control and troubleshooting when a tunnel is up but traffic still fails.</p>
+<div class="badges"><span class="badge">StrongSwan</span><span class="badge">IKEv2</span><span class="badge">VTI / XFRM</span><span class="badge">FortiGate</span><span class="badge">Ubuntu / Debian</span><span class="badge">NAT + Firewall Policies</span></div>
+<div class="actions"><a class="btn primary" href="https://github.com/sepehr-ad/boghche-gateway">View on GitHub</a><a class="btn secondary" href="#install">Install</a></div>
+</div></section>
+
+<section id="features"><div class="wrap">
+<h2>Built around the problems operators actually hit</h2>
+<div class="grid">
+<div class="card"><h3>Route-based IPsec</h3><p>StrongSwan IKEv2 with Linux VTI, XFRM marks and policy routing for site-to-site designs.</p></div>
+<div class="card"><h3>Internet gateway mode</h3><p>Managed source NAT for routed networks and the VTI peer itself, with explicit firewall policy control.</p></div>
+<div class="card"><h3>Operational diagnostics</h3><p>Understand ESP, VTI, XFRM state/policy, route table 220, MTU/MSS and Netfilter interactions.</p></div>
+</div>
+</div></section>
+
+<section id="guides"><div class="wrap">
+<h2>Practical IPsec guides</h2>
+<div class="grid">
+<div class="card"><h3><a href="strongswan-fortigate-vti.html">StrongSwan + FortiGate VTI</a></h3><p>Route-based IKEv2 architecture, VTI/XFRM mark behavior, routing, NAT and verification.</p></div>
+<div class="card"><h3><a href="ipsec-vti-troubleshooting.html">Tunnel up, no traffic</a></h3><p>A packet-path workflow for ESP reaching the WAN interface while VTI traffic is missing or incomplete.</p></div>
+<div class="card"><h3><a href="ubuntu-ipsec-gateway.html">Ubuntu/Debian Internet gateway</a></h3><p>Forward remote VPN traffic to the Internet with NAT and source-scoped firewall policy.</p></div>
+</div>
+</div></section>
+
+<section id="install"><div class="wrap">
+<h2>Install</h2>
+<pre><code>curl -fsSL https://raw.githubusercontent.com/sepehr-ad/boghche-gateway/main/install.sh | sudo bash
+sudo boghche</code></pre>
+<div class="callout"><strong>First-time workflow:</strong> open <code>Tunnel → Configure / Apply Tunnel</code>. The configuration is saved and applied in one workflow.</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Default VTI profile</h2>
+<table><tr><th>Setting</th><th>Default</th></tr><tr><td>VTI MTU</td><td>1400</td></tr><tr><td>TCP MSS</td><td>1360</td></tr><tr><td>VTI/XFRM mark</td><td>42</td></tr><tr><td>StrongSwan route installation</td><td>disabled in VTI mode</td></tr><tr><td>forecast / connmark</td><td>disabled in VTI mode</td></tr></table>
+</div></section>
+</main>
+<footer><div class="wrap">Boghche Gateway · <a href="https://github.com/sepehr-ad/boghche-gateway">Source and documentation on GitHub</a></div></footer>
+</body></html>
